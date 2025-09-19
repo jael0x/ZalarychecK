@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<factura id="comprobante" version="1.1.0">
+    <infoTributaria>
+        <razonSocial>[RazonSocial]</razonSocial>
+        <ruc>[RUC]</ruc>
+        <claveAcceso>[ClaveAcceso]</claveAcceso>
+    </infoTributaria>
+    <infoFactura>
+        <fechaEmision>[FechaEmision]</fechaEmision>
+        <totalSinImpuestos>[TotalSinImpuestos]</totalSinImpuestos>
+    </infoFactura>
+</factura>
