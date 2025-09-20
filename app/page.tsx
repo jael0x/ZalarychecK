@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import XMLUpload from './components/XMLUpload';
 import SalaryDisplay from './components/SalaryDisplay';
-import { XMLSalaryParser, SalaryData } from './lib/xmlParser';
-
-type AppState = 'upload' | 'display' | 'processing';
+import { XMLSalaryParser } from './lib/xmlParser';
+import { AppState, SalaryData } from '../types';
 
 export default function Home() {
   const [state, setState] = useState<AppState>('upload');

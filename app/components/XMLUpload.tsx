@@ -1,19 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-
-interface XMLUploadProps {
-  onFileSelect: (file: File, content: string) => void;
-  className?: string;
-}
-
-interface UploadState {
-  isDragActive: boolean;
-  isProcessing: boolean;
-  error: string | null;
-  file: File | null;
-  content: string | null;
-}
+import { XMLUploadProps, UploadState } from '../../types';
 
 export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadProps) {
   const [state, setState] = useState<UploadState>({

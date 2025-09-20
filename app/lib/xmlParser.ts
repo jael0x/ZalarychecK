@@ -1,20 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-
-export interface SalaryData {
-  salary: number;
-  company: string;
-  ruc: string;
-  keyAccess: string;
-  invoiceDate: string;
-  source: 'xml' | 'pdf';
-}
-
-export interface XMLParseResult {
-  success: boolean;
-  data?: SalaryData;
-  error?: string;
-  rawData?: unknown;
-}
+import { SalaryData, XMLParseResult } from '../../types';
 
 export class XMLSalaryParser {
   private parser: XMLParser;

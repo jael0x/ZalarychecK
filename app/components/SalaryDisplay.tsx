@@ -1,15 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { SalaryData } from '../lib/xmlParser';
 import Image from 'next/image';
-
-interface SalaryDisplayProps {
-  data: SalaryData;
-  className?: string;
-  onEdit?: () => void;
-  onProceed?: (data: SalaryData) => void;
-}
+import { SalaryDisplayProps } from '../../types';
+import { SalaryRangeService } from '../../services/salaryRangeService';
 
 export default function SalaryDisplay({
   data,
@@ -103,7 +97,7 @@ export default function SalaryDisplay({
           </p>
           <div className="bg-white p-3 rounded border border-indigo-200">
             <div className="text-sm font-semibold text-indigo-900">
-              {getSalaryRange(data.salary)}
+              {SalaryRangeService.getSalaryRange(data.salary).formatted}
             </div>
           </div>
         </div>
@@ -132,29 +126,4 @@ export default function SalaryDisplay({
       </div>
     </div>
   );
-}
-
-// Helper function to categorize salary into privacy ranges
-function getSalaryRange(salary: number): string {
-  const ranges = [
-    { min: 0, max: 1000 },
-    { min: 1000, max: 2000 },
-    { min: 2000, max: 3000 },
-    { min: 3000, max: 4000 },
-    { min: 4000, max: 5000 },
-    { min: 5000, max: 7500 },
-    { min: 7500, max: 10000 },
-    { min: 10000, max: 15000 },
-    { min: 15000, max: 25000 },
-    { min: 25000, max: 50000 },
-  ];
-
-  const range = ranges.find(r => salary >= r.min && salary < r.max);
-  const selectedRange = range || { min: 50000, max: 100000 };
-
-  const formatAmount = (amount: number) => {
-    return `$${amount.toLocaleString()}`;
-  };
-
-  return `${formatAmount(selectedRange.min)} - ${formatAmount(selectedRange.max)}`;
 }
