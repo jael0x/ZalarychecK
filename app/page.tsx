@@ -6,6 +6,8 @@ import SalaryDisplay from './components/SalaryDisplay';
 import CommitmentDisplay from './components/CommitmentDisplay';
 import { XMLSalaryParser } from './lib/xmlParser';
 import { SalaryCommitment } from './lib/commitment';
+import { SalarySubmissionService } from '../services/salarySubmissionService';
+import { SaltStorageService } from '../lib/saltStorage';
 import { AppState, SalaryData, CommitmentData } from '../types';
 
 export default function Home() {
@@ -68,6 +70,33 @@ export default function Home() {
         company: commitmentPackage.metadata.company,
         createdAt: commitmentPackage.metadata.createdAt,
       };
+
+      // Save commitment to database
+      const submissionResult = await SalarySubmissionService.createSubmission({
+        commitment_hash: commitmentPackage.commitment,
+        role_id: selectedRoleId,
+        experience_years: selectedExperienceYears,
+        salary_range: commitmentPackage.salaryRange
+      });
+
+      if (!submissionResult.success) {
+        setError(`Failed to save commitment: ${submissionResult.error}`);
+        setState('display');
+        return;
+      }
+
+      const submissionId = submissionResult?.data?.id;
+      if (!submissionId) {
+        setError('Failed to save commitment: Submission ID is missing');
+        setState('display');
+        return;
+      }
+
+      // Store salt in localStorage
+      SaltStorageService.storeSalt(
+        submissionId,
+        commitmentPackage.salt,
+      );
 
       setCommitmentData(commitment);
       setState('commitment');

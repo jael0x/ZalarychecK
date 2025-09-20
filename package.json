@@ -10,6 +10,7 @@
     "generate-invoices": "tsx scripts/generateInvoice.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
     "fast-xml-parser": "^5.2.5",
     "next": "15.5.3",
     "react": "19.1.0",
