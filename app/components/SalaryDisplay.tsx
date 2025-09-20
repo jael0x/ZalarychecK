@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { SalaryData } from '../lib/xmlParser';
+import Image from 'next/image';
 
 interface SalaryDisplayProps {
   data: SalaryData;
@@ -15,6 +17,7 @@ export default function SalaryDisplay({
   onEdit,
   onProceed
 }: SalaryDisplayProps) {
+  const [showSalary, setShowSalary] = useState(false);
 
   const formatCurrency = (amount: number) => {
     return `$${amount.toFixed(2)}`;
@@ -41,15 +44,33 @@ export default function SalaryDisplay({
             <div className="text-lg font-semibold text-blue-900">
               {data.company}
             </div>
-            <div className="text-sm font-semibold text-gray-600">
+            <div className="text-sm font-semibold text-blue-300">
               {data.ruc}
             </div>
           </div>
 
           <div className="bg-green-50 p-4 rounded-lg">
-            <div className="text-sm font-medium text-green-600 mb-1">Monthly Salary</div>
-            <div className="text-2xl font-bold text-green-900">
-              {formatCurrency(data.salary)}
+            <div className="flex items-center justify-between mb-1">
+              <div className="text-sm font-medium text-green-600">Monthly Salary</div>
+              <button
+                onClick={() => setShowSalary(!showSalary)}
+                className="text-xs text-green-600 hover:text-green-800 flex items-center"
+              >
+                {showSalary ? (
+                  <>
+                    <Image src="/uil--eye-slash.svg" alt="Hide" className="w-3 h-3 mr-1 text-green-600" color='green' width={24} height={24} />
+                    Hide
+                  </>
+                ) : (
+                  <>
+                    <Image src="/uil--eye.svg" alt="Show" className="w-3 h-3 mr-1 text-green-600" color='green' width={24} height={24} />
+                    Show
+                  </>
+                )}
+              </button>
+            </div>
+            <div className={`text-2xl font-bold text-green-700 ${showSalary ? '' : 'opacity-25'}`}>
+              {showSalary ? formatCurrency(data.salary) : '$••••.••'}
             </div>
           </div>
         </div>
