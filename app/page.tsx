@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import XMLUpload from './components/XMLUpload';
 import SalaryDisplay from './components/SalaryDisplay';
 import CommitmentDisplay from './components/CommitmentDisplay';
@@ -11,14 +12,16 @@ import { SaltStorageService } from '../lib/saltStorage';
 import { AppState, SalaryData, CommitmentData } from '../types';
 
 export default function Home() {
+  const router = useRouter();
   const [state, setState] = useState<AppState>('upload');
   const [salaryData, setSalaryData] = useState<SalaryData | null>(null);
   const [roleId, setRoleId] = useState<string>('');
   const [experienceYears, setExperienceYears] = useState<number>(0);
   const [commitmentData, setCommitmentData] = useState<CommitmentData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [submissionIdCreated, setSubmissionIdCreated] = useState<string | null>(null);
 
-  const handleFileSelect = async (file: File, content: string, roleId: string, experienceYears: number) => {
+  const handleFileSelect = async (_file: File, content: string, roleId: string, experienceYears: number) => {
     setState('processing');
     setError(null);
 
@@ -92,12 +95,13 @@ export default function Home() {
         return;
       }
 
-      // Store salt in localStorage
+      // Store salt and submission ID in localStorage
       SaltStorageService.storeSalt(
         submissionId,
         commitmentPackage.salt,
       );
 
+      setSubmissionIdCreated(submissionId);
       setCommitmentData(commitment);
       setState('commitment');
     } catch (err) {
@@ -113,12 +117,12 @@ export default function Home() {
     setExperienceYears(0);
     setCommitmentData(null);
     setError(null);
+    setSubmissionIdCreated(null);
   };
 
   const handleCommitmentContinue = () => {
-    // TODO: Implement threshold verification flow
-    console.log('Continue to threshold verification:', commitmentData);
-    alert('Threshold verification will be implemented next!');
+    // Navigate to proof generation route with submission ID as parameter
+    router.push(`/generate-proof?id=${submissionIdCreated}`);
   };
 
   return (

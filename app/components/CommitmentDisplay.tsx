@@ -221,7 +221,7 @@ export default function CommitmentDisplay({
               onClick={onEdit}
               className="flex-1 px-4 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              Edit Information
+              Go to Dashboard
             </button>
           )}
 
@@ -230,7 +230,7 @@ export default function CommitmentDisplay({
               onClick={onContinue}
               className="flex-1 px-4 py-3 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              Continue to Verification
+              Generate a Proof
             </button>
           )}
         </div>

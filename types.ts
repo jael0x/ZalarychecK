@@ -77,3 +77,27 @@ export interface CommitmentDisplayProps {
   onContinue?: () => void;
   className?: string;
 }
+
+// Salary submission interface for threshold verification
+export interface SalarySubmission {
+  commitment: string;
+  salt: string;
+  salaryRange: SalaryRangeResult;
+  roleId: string;
+  experienceYears: number;
+}
+
+// ZK Proof interfaces
+export interface ZKProof {
+  threshold: number;
+  comparisonType: 'above' | 'below';
+  result: boolean;
+  proofData: string;
+  timestamp: string;
+}
+
+export interface ThresholdVerificationProps {
+  submission: SalarySubmission;
+  onBack: () => void;
+  onProofGenerated?: (proof: ZKProof) => void;
+}
