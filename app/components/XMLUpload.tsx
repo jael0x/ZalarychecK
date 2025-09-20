@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { XMLUploadProps, UploadState } from '../../types';
+import { JobRolesService } from '../../services/jobRolesService';
 
 export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadProps) {
   const [state, setState] = useState<UploadState>({
@@ -11,6 +12,9 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
     file: null,
     content: null
   });
+
+  const [jobTitle, setJobTitle] = useState('');
+  const [experienceYears, setExperienceYears] = useState<number>(0);
 
   const validateXMLFile = (file: File): string | null => {
     // Check file extension
@@ -56,16 +60,15 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
         error: null
       }));
 
-      onFileSelect(file, content);
-
     } catch (error) {
+      console.error('Error processing file:', error);
       setState(prev => ({
         ...prev,
         error: 'Failed to read file',
         isProcessing: false
       }));
     }
-  }, [onFileSelect]);
+  }, []);
 
   const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -104,10 +107,62 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
     });
   }, []);
 
+  const handleProceed = () => {
+    if (state.file && state.content && jobTitle.trim() && experienceYears > 0) {
+      onFileSelect(state.file, state.content, jobTitle.trim(), experienceYears);
+    }
+  };
+
+  const canProceed = state.file && state.content && jobTitle.trim().length > 0 && experienceYears > 0;
+
   return (
     <div className={`w-full max-w-2xl mx-auto ${className}`}>
       <div className="bg-white rounded-lg shadow-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+        {/* Job Information */}
+        <h2 className="text-xl font-bold text-gray-900 mb-4">
+          Job Information
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="jobTitle" className="block text-sm font-medium text-gray-700 mb-2">
+              Position / Role
+            </label>
+            <select
+              id="jobTitle"
+              value={jobTitle}
+              onChange={(e) => setJobTitle(e.target.value)}
+              className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
+            >
+              <option value="">Select your position</option>
+              {JobRolesService.getCategories().map(category => (
+                <optgroup key={category} label={category}>
+                  {JobRolesService.getRolesBySpecificCategory(category).map(role => (
+                    <option key={role.id} value={role.title}>
+                      {role.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="experienceYears" className="block text-sm font-medium text-gray-700 mb-2">
+              Years of Experience
+            </label>
+            <input
+              type="number"
+              id="experienceYears"
+              value={experienceYears === 0 ? '' : experienceYears}
+              onChange={(e) => setExperienceYears(parseInt(e.target.value) || 0)}
+              min="0"
+              max="50"
+              className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
+              placeholder="5"
+            />
+          </div>
+        </div>
+
+        <h2 className="text-xl font-bold text-gray-900 mb-4 mt-6">
           Upload XML Invoice
         </h2>
 
@@ -117,13 +172,12 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
 
         {/* Upload Area */}
         <div
-          className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-            state.isDragActive
-              ? 'border-blue-500 bg-blue-50'
-              : state.error
+          className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-colors ${state.isDragActive
+            ? 'border-blue-500 bg-blue-50'
+            : state.error
               ? 'border-red-300 bg-red-50'
               : 'border-gray-300 hover:border-gray-400'
-          }`}
+            }`}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -196,6 +250,20 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
             </div>
           </div>
         )}
+
+        {/* Proceed Button */}
+        <div className="mt-6">
+          <button
+            onClick={handleProceed}
+            disabled={!canProceed}
+            className={`w-full px-4 py-3 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${canProceed
+                ? 'text-white bg-blue-600 hover:bg-blue-700'
+                : 'text-gray-400 bg-gray-100 cursor-not-allowed'
+              }`}
+          >
+            {canProceed ? 'Proceed to Review Data' : 'Complete all fields and upload XML to proceed'}
+          </button>
+        </div>
 
         {/* File Format Help */}
         <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-md">

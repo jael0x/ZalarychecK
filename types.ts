@@ -29,13 +29,15 @@ export interface SalaryRangeResult {
 // Component prop interfaces
 export interface SalaryDisplayProps {
   data: SalaryData;
+  jobTitle: string;
+  experienceYears: number;
   className?: string;
   onEdit?: () => void;
-  onProceed?: (data: SalaryData) => void;
+  onProceed?: (data: SalaryData, jobTitle: string, experienceYears: number) => void;
 }
 
 export interface XMLUploadProps {
-  onFileSelect: (file: File, content: string) => void;
+  onFileSelect: (file: File, content: string, jobTitle: string, experienceYears: number) => void;
   className?: string;
 }
 
@@ -49,4 +51,29 @@ export interface UploadState {
 }
 
 // App state types
-export type AppState = 'upload' | 'display' | 'processing';
+export type AppState = 'upload' | 'display' | 'processing' | 'commitment' | 'manual-input';
+
+// Commitment-related interfaces
+export interface CommitmentData {
+  commitment: string;
+  salt: string;
+  salaryRange: SalaryRange;
+  jobTitle: string;
+  experienceYears: number;
+  company?: string;
+  createdAt: string;
+}
+
+export interface CommitmentFormData {
+  salary: number;
+  jobTitle: string;
+  experienceYears: number;
+  company?: string;
+}
+
+export interface CommitmentDisplayProps {
+  commitmentData: CommitmentData;
+  onEdit?: () => void;
+  onContinue?: () => void;
+  className?: string;
+}

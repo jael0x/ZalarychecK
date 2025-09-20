@@ -3,15 +3,20 @@
 import { useState } from 'react';
 import XMLUpload from './components/XMLUpload';
 import SalaryDisplay from './components/SalaryDisplay';
+import CommitmentDisplay from './components/CommitmentDisplay';
 import { XMLSalaryParser } from './lib/xmlParser';
-import { AppState, SalaryData } from '../types';
+import { SalaryCommitment } from './lib/commitment';
+import { AppState, SalaryData, CommitmentData } from '../types';
 
 export default function Home() {
   const [state, setState] = useState<AppState>('upload');
   const [salaryData, setSalaryData] = useState<SalaryData | null>(null);
+  const [jobTitle, setJobTitle] = useState<string>('');
+  const [experienceYears, setExperienceYears] = useState<number>(0);
+  const [commitmentData, setCommitmentData] = useState<CommitmentData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFileSelect = async (file: File, content: string) => {
+  const handleFileSelect = async (file: File, content: string, jobTitle: string, experienceYears: number) => {
     setState('processing');
     setError(null);
 
@@ -21,6 +26,8 @@ export default function Home() {
 
       if (result.success && result.data) {
         setSalaryData(result.data);
+        setJobTitle(jobTitle);
+        setExperienceYears(experienceYears);
         setState('display');
       } else {
         setError(result.error || 'Failed to parse salary data from XML');
@@ -38,10 +45,47 @@ export default function Home() {
     setError(null);
   };
 
-  const handleProceed = (data: SalaryData) => {
-    // TODO: Implement ZK commitment flow
-    console.log('Proceeding with salary data:', data);
-    alert('ZK commitment flow will be implemented next!');
+  const handleProceed = async (data: SalaryData, selectedJobTitle: string, selectedExperienceYears: number) => {
+    setState('processing');
+    setError(null);
+
+    try {
+      const commitmentPackage = await SalaryCommitment.createCommitmentPackage(
+        data.salary,
+        selectedJobTitle,
+        selectedExperienceYears,
+        data.company
+      );
+
+      const commitment: CommitmentData = {
+        commitment: commitmentPackage.commitment,
+        salt: commitmentPackage.salt,
+        salaryRange: commitmentPackage.salaryRange,
+        jobTitle: commitmentPackage.metadata.jobTitle,
+        experienceYears: commitmentPackage.metadata.experienceYears,
+        company: commitmentPackage.metadata.company,
+        createdAt: commitmentPackage.metadata.createdAt,
+      };
+
+      setCommitmentData(commitment);
+      setState('commitment');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create commitment');
+      setState('display');
+    }
+  };
+
+  const handleCommitmentEdit = () => {
+    setState('upload');
+    setSalaryData(null);
+    setCommitmentData(null);
+    setError(null);
+  };
+
+  const handleCommitmentContinue = () => {
+    // TODO: Implement threshold verification flow
+    console.log('Continue to threshold verification:', commitmentData);
+    alert('Threshold verification will be implemented next!');
   };
 
   return (
@@ -66,30 +110,52 @@ export default function Home() {
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         {/* Progress Steps */}
         <div className="mb-8">
-          <div className="flex items-center justify-center space-x-8">
-            <div className={`flex items-center ${state !== 'upload' ? 'text-green-600' : 'text-blue-600'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${state !== 'upload' ? 'bg-green-100' : 'bg-blue-100'
-                }`}>
-                {state !== 'upload' ? '✓' : '1'}
+          <div className="flex items-center justify-center space-x-4">
+            <div className={`flex items-center ${
+              ['upload', 'manual-input'].includes(state) ? 'text-blue-600' :
+              ['display', 'processing', 'commitment'].includes(state) ? 'text-green-600' : 'text-gray-400'
+            }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                ['upload', 'manual-input'].includes(state) ? 'bg-blue-100' :
+                ['display', 'processing', 'commitment'].includes(state) ? 'bg-green-100' : 'bg-gray-100'
+              }`}>
+                {['display', 'processing', 'commitment'].includes(state) ? '✓' : '1'}
               </div>
-              <span className="ml-2 font-medium">Upload XML</span>
+              <span className="ml-2 font-medium">Input Data</span>
             </div>
 
-            <div className={`h-px w-16 ${state === 'display' ? 'bg-green-400' : 'bg-gray-300'}`}></div>
+            <div className={`h-px w-12 ${
+              ['display', 'processing', 'commitment'].includes(state) ? 'bg-green-400' :
+              state === 'upload' || state === 'manual-input' ? 'bg-blue-400' : 'bg-gray-300'
+            }`}></div>
 
-            <div className={`flex items-center ${state === 'display' ? 'text-blue-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${state === 'display' ? 'bg-blue-100' : 'bg-gray-100'
-                }`}>
-                2
+            <div className={`flex items-center ${
+              state === 'display' ? 'text-blue-600' :
+              ['processing', 'commitment'].includes(state) ? 'text-green-600' : 'text-gray-400'
+            }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                state === 'display' ? 'bg-blue-100' :
+                ['processing', 'commitment'].includes(state) ? 'bg-green-100' : 'bg-gray-100'
+              }`}>
+                {['processing', 'commitment'].includes(state) ? '✓' : '2'}
               </div>
               <span className="ml-2 font-medium">Review Data</span>
             </div>
 
-            <div className="h-px w-16 bg-gray-300"></div>
+            <div className={`h-px w-12 ${
+              state === 'commitment' ? 'bg-green-400' :
+              state === 'processing' ? 'bg-blue-400' : 'bg-gray-300'
+            }`}></div>
 
-            <div className="flex items-center text-gray-400">
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-sm font-medium">
-                3
+            <div className={`flex items-center ${
+              state === 'commitment' ? 'text-green-600' :
+              state === 'processing' ? 'text-blue-600' : 'text-gray-400'
+            }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                state === 'commitment' ? 'bg-green-100' :
+                state === 'processing' ? 'bg-blue-100' : 'bg-gray-100'
+              }`}>
+                {state === 'commitment' ? '✓' : '3'}
               </div>
               <span className="ml-2 font-medium">Create Commitment</span>
             </div>
@@ -121,7 +187,9 @@ export default function Home() {
 
         {/* Content based on state */}
         {state === 'upload' && (
-          <XMLUpload onFileSelect={handleFileSelect} />
+          <div className="space-y-6">
+            <XMLUpload onFileSelect={handleFileSelect} />
+          </div>
         )}
 
         {state === 'processing' && (
@@ -129,10 +197,12 @@ export default function Home() {
             <div className="bg-white rounded-lg shadow-lg p-8 text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                Processing XML File
+                {salaryData ? 'Processing XML File' : 'Creating Commitment'}
               </h3>
               <p className="text-gray-600">
-                Extracting salary information from your XML file...
+                {salaryData
+                  ? 'Extracting salary information from your XML file...'
+                  : 'Generating cryptographic commitment for your salary data...'}
               </p>
             </div>
           </div>
@@ -141,8 +211,18 @@ export default function Home() {
         {state === 'display' && salaryData && (
           <SalaryDisplay
             data={salaryData}
+            jobTitle={jobTitle}
+            experienceYears={experienceYears}
             onEdit={handleEdit}
             onProceed={handleProceed}
+          />
+        )}
+
+        {state === 'commitment' && commitmentData && (
+          <CommitmentDisplay
+            commitmentData={commitmentData}
+            onEdit={handleCommitmentEdit}
+            onContinue={handleCommitmentContinue}
           />
         )}
       </main>

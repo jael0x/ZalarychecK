@@ -2,19 +2,23 @@ import { SalaryRange, SalaryRangeResult } from '../types';
 
 export class SalaryRangeService {
   private static readonly SALARY_RANGES: SalaryRange[] = [
-    { min: 0, max: 1000 },
+    { min: 0, max: 500 },
+    { min: 500, max: 1000 },
     { min: 1000, max: 2000 },
     { min: 2000, max: 3000 },
     { min: 3000, max: 4000 },
     { min: 4000, max: 5000 },
-    { min: 5000, max: 7500 },
-    { min: 7500, max: 10000 },
-    { min: 10000, max: 15000 },
+    { min: 5000, max: 6000 },
+    { min: 6000, max: 7000 },
+    { min: 7000, max: 8000 },
+    { min: 8000, max: 9000 },
+    { min: 9000, max: 10000 },
+    { min: 10000, max: 12500 },
+    { min: 12500, max: 15000 },
     { min: 15000, max: 25000 },
-    { min: 25000, max: 50000 },
   ];
 
-  private static readonly DEFAULT_HIGH_RANGE: SalaryRange = { min: 50000, max: 100000 };
+  private static readonly DEFAULT_HIGH_RANGE: SalaryRange = { min: 25000, max: Infinity };
 
   /**
    * Categorize a salary amount into a privacy-preserving range
