@@ -1,3 +1,5 @@
+import { SalaryRangeService } from '@/services/salaryRangeService';
+import { SalaryRangeResult } from '@/types';
 import { createHash } from 'crypto';
 
 export class SalaryCommitment {
@@ -25,30 +27,9 @@ export class SalaryCommitment {
    * Compute commitment using SHA256 (placeholder for Poseidon hash)
    * TODO: Replace with actual Poseidon hash implementation when Noir circuit is ready
    */
-  static computeCommitment(salary: number, salt: string): string {
-    const input = `${salary}-${salt}`;
+  static computeCommitment(salary: number, roleId: string, salt: string): string {
+    const input = `${salary}-${roleId}-${salt}`;
     return createHash('sha256').update(input).digest('hex');
-  }
-
-  /**
-   * Categorize salary into privacy-preserving ranges
-   */
-  static categorizeToRange(salary: number): { min: number; max: number } {
-    const ranges = [
-      { min: 0, max: 1000 },
-      { min: 1000, max: 2000 },
-      { min: 2000, max: 3000 },
-      { min: 3000, max: 4000 },
-      { min: 4000, max: 5000 },
-      { min: 5000, max: 7500 },
-      { min: 7500, max: 10000 },
-      { min: 10000, max: 15000 },
-      { min: 15000, max: 25000 },
-      { min: 25000, max: 50000 },
-    ];
-
-    const range = ranges.find(r => salary >= r.min && salary < r.max);
-    return range || { min: 50000, max: 100000 }; // Default high range
   }
 
   /**
@@ -79,15 +60,15 @@ export class SalaryCommitment {
    */
   static async createCommitmentPackage(
     salary: number,
-    jobTitle: string,
+    roleId: string,
     experienceYears: number,
     company?: string
   ): Promise<{
     commitment: string;
     salt: string;
-    salaryRange: { min: number; max: number };
+    salaryRange: SalaryRangeResult;
     metadata: {
-      jobTitle: string;
+      roleId: string;
       experienceYears: number;
       company?: string;
       createdAt: string;
@@ -99,15 +80,15 @@ export class SalaryCommitment {
     }
 
     const salt = await this.generateSalt();
-    const commitment = this.computeCommitment(salary, salt);
-    const salaryRange = this.categorizeToRange(salary);
+    const commitment = this.computeCommitment(salary, roleId, salt);
+    const salaryRange = SalaryRangeService.getSalaryRange(salary);
 
     return {
       commitment,
       salt,
       salaryRange,
       metadata: {
-        jobTitle: jobTitle.trim(),
+        roleId: roleId.trim(),
         experienceYears,
         company: company?.trim(),
         createdAt: new Date().toISOString(),
@@ -120,11 +101,12 @@ export class SalaryCommitment {
    */
   static verifyCommitment(
     salary: number,
+    roleId: string,
     salt: string,
     expectedCommitment: string
   ): boolean {
     try {
-      const computedCommitment = this.computeCommitment(salary, salt);
+      const computedCommitment = this.computeCommitment(salary, roleId, salt);
       return computedCommitment === expectedCommitment;
     } catch {
       return false;
@@ -145,7 +127,7 @@ export interface CommitmentPackage {
   salt: string;
   salaryRange: { min: number; max: number };
   metadata: {
-    jobTitle: string;
+    roleId: string;
     experienceYears: number;
     company?: string;
     createdAt: string;

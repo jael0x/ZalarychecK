@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { XMLUploadProps, UploadState } from '../../types';
-import { JobRolesService } from '../../services/jobRolesService';
+import { RolesService } from '../../services/rolesService';
 
 export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadProps) {
   const [state, setState] = useState<UploadState>({
@@ -13,7 +13,7 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
     content: null
   });
 
-  const [jobTitle, setJobTitle] = useState('');
+  const [roleId, setRoleId] = useState('');
   const [experienceYears, setExperienceYears] = useState<number>(0);
 
   const validateXMLFile = (file: File): string | null => {
@@ -108,12 +108,12 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
   }, []);
 
   const handleProceed = () => {
-    if (state.file && state.content && jobTitle.trim() && experienceYears > 0) {
-      onFileSelect(state.file, state.content, jobTitle.trim(), experienceYears);
+    if (state.file && state.content && roleId && experienceYears > 0) {
+      onFileSelect(state.file, state.content, roleId, experienceYears);
     }
   };
 
-  const canProceed = state.file && state.content && jobTitle.trim().length > 0 && experienceYears > 0;
+  const canProceed = state.file && state.content && roleId.length > 0 && experienceYears > 0;
 
   return (
     <div className={`w-full max-w-2xl mx-auto ${className}`}>
@@ -124,20 +124,20 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="jobTitle" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="roleId" className="block text-sm font-medium text-gray-700 mb-2">
               Position / Role
             </label>
             <select
-              id="jobTitle"
-              value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
+              id="roleId"
+              value={roleId}
+              onChange={(e) => setRoleId(e.target.value)}
               className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
             >
               <option value="">Select your position</option>
-              {JobRolesService.getCategories().map(category => (
+              {RolesService.getCategories().map(category => (
                 <optgroup key={category} label={category}>
-                  {JobRolesService.getRolesBySpecificCategory(category).map(role => (
-                    <option key={role.id} value={role.title}>
+                  {RolesService.getRolesBySpecificCategory(category).map(role => (
+                    <option key={role.id} value={role.id}>
                       {role.title}
                     </option>
                   ))}
@@ -257,8 +257,8 @@ export default function XMLUpload({ onFileSelect, className = '' }: XMLUploadPro
             onClick={handleProceed}
             disabled={!canProceed}
             className={`w-full px-4 py-3 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${canProceed
-                ? 'text-white bg-blue-600 hover:bg-blue-700'
-                : 'text-gray-400 bg-gray-100 cursor-not-allowed'
+              ? 'text-white bg-blue-600 hover:bg-blue-700'
+              : 'text-gray-400 bg-gray-100 cursor-not-allowed'
               }`}
           >
             {canProceed ? 'Proceed to Review Data' : 'Complete all fields and upload XML to proceed'}

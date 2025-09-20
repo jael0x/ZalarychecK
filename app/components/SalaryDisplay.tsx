@@ -1,19 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { SalaryDisplayProps } from '../../types';
 import { SalaryRangeService } from '../../services/salaryRangeService';
+import { RolesService } from '../../services/rolesService';
+import eye from '../../public/uil--eye.svg';
+import eyeSlash from '../../public/uil--eye-slash.svg';
+import Image from 'next/image';
 
 export default function SalaryDisplay({
   data,
-  jobTitle,
+  roleId,
   experienceYears,
   className = '',
   onEdit,
   onProceed
 }: SalaryDisplayProps) {
   const [showSalary, setShowSalary] = useState(false);
+
+  const selectedRole = RolesService.getRoleById(roleId);
+  const jobTitle = selectedRole ? selectedRole.title : 'Unknown Role';
 
   const formatCurrency = (amount: number) => {
     return `$${amount.toFixed(2)}`;
@@ -71,16 +77,16 @@ export default function SalaryDisplay({
               <div className="text-xs font-medium text-green-600">Monthly Salary</div>
               <button
                 onClick={() => setShowSalary(!showSalary)}
-                className="text-xs text-green-600 hover:text-green-800 flex items-center"
+                className="text-xs text-black flex items-center"
               >
                 {showSalary ? (
                   <>
-                    <Image src="/uil--eye-slash.svg" alt="Hide" className="w-3 h-3 mr-1 text-green-600" color='green' width={24} height={24} />
+                    <Image src={eyeSlash} alt="Hide" width={15} height={15} className='mr-1' />
                     Hide
                   </>
                 ) : (
                   <>
-                    <Image src="/uil--eye.svg" alt="Show" className="w-3 h-3 mr-1 text-green-600" color='green' width={24} height={24} />
+                    <Image src={eye} alt="Show" width={15} height={15} className='mr-1' />
                     Show
                   </>
                 )}
@@ -137,7 +143,7 @@ export default function SalaryDisplay({
 
           {onProceed && (
             <button
-              onClick={() => onProceed && onProceed(data, jobTitle, experienceYears)}
+              onClick={() => onProceed && onProceed(data, roleId, experienceYears)}
               className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               Proceed with This Data
