@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Salary Check",
+  title: "Zalary ChecK",
   description: "A privacy-preserving salary verification tool",
 };
 

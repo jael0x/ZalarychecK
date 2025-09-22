@@ -1,4 +1,4 @@
-# 🔐 ZK Salary Check - Privacy-Preserving Salary Verification
+# 🔐 Zalary ChecK - Privacy-Preserving Salary Verification
 
 A zero-knowledge application that enables users to prove their salary meets certain thresholds without revealing the exact amount, using cryptographic commitments and ZK proofs for complete privacy.
 
@@ -13,7 +13,7 @@ Traditional salary verification requires sharing sensitive financial documents w
 
 ## 💡 Solution
 
-ZK Salary Check uses zero-knowledge proofs to enable **threshold verification** - proving your salary is above/below a certain amount without revealing the exact figure. The system uses:
+Zalary ChecK uses zero-knowledge proofs to enable **threshold verification** - proving your salary is above/below a certain amount without revealing the exact figure. The system uses:
 
 - **Cryptographic Commitments**: Poseidon2 hash-based commitments to lock in salary data
 - **Dual ZK Circuits**: Range verification and threshold comparison using Noir
@@ -23,27 +23,28 @@ ZK Salary Check uses zero-knowledge proofs to enable **threshold verification** 
 ## 🔄 ZK Proof Flow
 
 ```mermaid
-graph TD
-    A[Upload XML Invoice] --> B[Extract Salary Data]
-    B --> C[Generate Salt & Commitment]
-    C --> D[Range Verification Circuit]
-    D --> E[Store Commitment + Range]
-    E --> F[Select Threshold Amount]
-    F --> G[Threshold Verification Circuit]
-    G --> H[Generate ZK Proof]
-    H --> I[Download Verification Certificate]
+  sequenceDiagram
+      participant U as User
+      participant A as App
+      participant C as Circuit
+      participant D as Database
+      participant L as LocalStorage
 
-    subgraph "Privacy Layer"
-        J[Exact Salary: PRIVATE]
-        K[Salt: LOCAL STORAGE]
-        L[Commitment: PUBLIC]
-        M[Salary Range: PUBLIC]
-    end
+      U->>A: Upload XML Invoice + Role public data
+      A->>A: Extract Salary Data
+      A->>C: Generate Salt
+      C-->>A: Return Commitment Hash
+      A->>D: Store Commitment + Range and Role data (PUBLIC)
+      D->>A: submissionId
+      A->>L: Store {submissionId, salt} (PRIVATE)
+      A->>U: Show Commitment Success
 
-    D -.-> J
-    C -.-> K
-    E -.-> L
-    E -.-> M
+      U->>A: Enter Threshold Proof Generator
+      L->>A: Retrieve {submissionId, salt}
+      D->>A: Retrieve Commitment + Range and Role data
+      A->>C: Run Commitment + Threshold Verification Circuit
+      C-->>A: Generate ZK Proof
+      A->>U: Provide Verification Certificate
 ```
 
 ## 🏗️ Technical Architecture
@@ -60,11 +61,13 @@ graph LR
     end
 
     subgraph "Threshold Circuit"
-        E1[Salary] --> F1[Threshold Check]
-        E2[Salt] --> F1
-        E3[Commitment] --> F1
-        E4[Threshold] --> F1
-        F1 --> G1[Above/Below Proof]
+        E2[Salt] --> F0
+        E3[Commitment] --> F0[Commitment Hash Check]
+        E1[Salary] --> F1
+        E1 --> F0
+        E4[Threshold] --> F1[Threshold Check]
+        F0 --> G1
+        F1 --> G1[Commitment + Threshold Proof]
     end
 
     D1 --> E3

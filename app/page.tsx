@@ -31,7 +31,7 @@ export default function Home() {
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
               <h1 className="text-3xl font-bold text-gray-900">
-                Salary Check
+                Zalary ChecK
               </h1>
             </div>
             <div className="text-sm text-gray-500">
