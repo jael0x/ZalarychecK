@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+
+// Disable static generation for this page
+export const dynamic = 'force-dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ThresholdVerification from '../components/ThresholdVerification';
 import { SubmissionRetrievalService } from '../../services/submissionRetrievalService';
-import { SalarySubmission, ZKProof } from '../../types';
+import { SalarySubmission } from '../../types';
 
 export default function GenerateProofPage() {
   const router = useRouter();
@@ -15,6 +18,7 @@ export default function GenerateProofPage() {
 
   useEffect(() => {
     loadSubmissionData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadSubmissionData = async () => {
@@ -49,12 +53,6 @@ export default function GenerateProofPage() {
 
   const handleBack = () => {
     router.push('/');
-  };
-
-  const handleProofGenerated = (proof: ZKProof) => {
-    console.log('Proof generated:', proof);
-    // Store proof in localStorage for potential future use
-    localStorage.setItem('lastGeneratedProof', JSON.stringify(proof));
   };
 
   if (loading) {
@@ -108,7 +106,6 @@ export default function GenerateProofPage() {
     <ThresholdVerification
       submission={submission}
       onBack={handleBack}
-      onProofGenerated={handleProofGenerated}
     />
   );
 }

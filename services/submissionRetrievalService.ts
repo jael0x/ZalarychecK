@@ -51,8 +51,8 @@ export class SubmissionRetrievalService {
       const submission = submissionResult.data;
 
       // 2. Get the salt from localStorage
-      const salt = SaltStorageService.getSaltBySubmissionId(submissionId);
-      if (!salt) {
+      const saltData = SaltStorageService.getSaltData(submissionId);
+      if (!saltData) {
         return {
           success: false,
           error: 'Salt not found. This submission may have been created on a different device or the local data has been cleared.'
@@ -83,7 +83,7 @@ export class SubmissionRetrievalService {
       // 6. Construct the ThresholdSubmission object
       const thresholdSubmission: ThresholdSubmission = {
         commitment: submission.commitment_hash,
-        salt: salt,
+        salt: saltData.salt,
         salaryRange,
         roleId: submission.role_id,
         experienceYears: submission.experience_years,

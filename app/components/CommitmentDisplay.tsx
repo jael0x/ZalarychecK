@@ -76,14 +76,6 @@ export default function CommitmentDisplay({
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
 
-            {commitmentData.company && (
-              <div className="bg-indigo-50 p-4 rounded-lg">
-                <div className="text-base font-semibold text-indigo-900">
-                  {commitmentData.company}
-                </div>
-              </div>
-            )}
-
             <div className="bg-blue-50 p-4 rounded-lg">
               <div className="text-sm font-medium text-blue-600 mb-1">Job Title</div>
               <div className="text-base font-semibold text-blue-900">

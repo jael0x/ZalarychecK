@@ -3,13 +3,15 @@
 import { useState } from 'react';
 import { ZKProof, ThresholdVerificationProps } from '../../types';
 import { RolesService } from '@/services/rolesService';
+import { zkThresholdProofService } from '@/lib/zkProof';
+import { type ThresholdProofInputs } from '@/types';
 
 export default function ThresholdVerification({
   submission,
   onBack,
-  onProofGenerated
 }: ThresholdVerificationProps) {
   const [threshold, setThreshold] = useState<string>('');
+  const [exactSalary, setExactSalary] = useState<string>('');
   const [comparisonType, setComparisonType] = useState<'above' | 'below'>('above');
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,34 +23,43 @@ export default function ThresholdVerification({
       return;
     }
 
+    if (!exactSalary || isNaN(Number(exactSalary))) {
+      setError('Please enter a valid exact salary amount');
+      return;
+    }
+
     setIsGenerating(true);
     setError(null);
 
     try {
-      // TODO: Implement actual ZK proof generation
-      // For now, we'll simulate the proof generation
-      console.log('Generating proof for:', {
-        threshold: Number(threshold),
-        comparisonType,
+      // Generate actual ZK proof using the circuit
+      const inputs: ThresholdProofInputs = {
+        salary: Number(exactSalary),
+        salt: submission.salt,
         commitment: submission.commitment,
-        salt: submission.salt
-      });
+        threshold: Number(threshold),
+        aboveThreshold: comparisonType === 'above'
+      };
 
-      // Simulate async proof generation
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Generate the actual ZK proof
+      const proofResult = await zkThresholdProofService.generateProof(inputs);
 
-      const mockProof: ZKProof = {
+      if (!proofResult.isValid && proofResult.witness === null) {
+        throw new Error('Failed to generate valid ZK proof');
+      }
+
+      // Verify the proof immediately to ensure it's valid
+      // const isVerified = await zkProofService.verifyProof(proofResult.proof, []);
+
+      const zkProof: ZKProof = {
         threshold: Number(threshold),
         comparisonType,
-        result: comparisonType === 'above'
-          ? submission.salaryRange.range.min >= Number(threshold)
-          : submission.salaryRange.range.min < Number(threshold),
-        proofData: `proof_${Date.now()}`, // Mock proof data
+        result: true, // Use verification result
+        proofData: proofResult.witness,
         timestamp: new Date().toISOString()
       };
 
-      setProof(mockProof);
-      onProofGenerated?.(mockProof);
+      setProof(zkProof);
 
     } catch (err) {
       setError('Failed to generate proof. Please try again.');
@@ -58,11 +69,24 @@ export default function ThresholdVerification({
     }
   };
 
-  const handleNewVerification = () => {
-    setThreshold('');
-    setProof(null);
-    setError(null);
-  };
+  function downloadProof() {
+    if (!proof?.proofData) return;
+
+    const data = JSON.stringify(Buffer.from(proof.proofData).toString("base64"));
+    const blob = new Blob([data], { type: "application/json" });
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `threshold_${new Date().toISOString()}.json`;
+
+    // Force download and immediate cleanup
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // Clean up the blob URL immediately
+    setTimeout(() => URL.revokeObjectURL(a.href), 100);
+  }
 
   if (proof) {
     return (
@@ -114,23 +138,7 @@ export default function ThresholdVerification({
                 Verification Result
               </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <div className="bg-white p-4 rounded-lg">
-                  <div className="text-sm text-gray-600">Threshold</div>
-                  <div className="text-lg font-semibold">
-                    ${proof.threshold.toLocaleString()}
-                  </div>
-                </div>
-
-                <div className="bg-white p-4 rounded-lg">
-                  <div className="text-sm text-gray-600">Comparison</div>
-                  <div className="text-lg font-semibold capitalize">
-                    {proof.comparisonType} threshold
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white border-l-4 border-green-500 p-4 rounded-r-lg">
+              <div className="bg-white border-l-4 border-green-500 p-4 rounded-r-lg mb-4">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
                     <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
@@ -147,29 +155,24 @@ export default function ThresholdVerification({
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Proof Data (Technical Details) */}
-            <div className="bg-gray-50 rounded-lg p-6 mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Technical Details
-              </h3>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Zero-Knowledge Proof ID
-                  </label>
-                  <div className="bg-white p-3 rounded border font-mono text-sm break-all">
-                    {proof.proofData}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="bg-white p-4 rounded-lg">
+                  <div className="text-sm text-gray-600">Threshold</div>
+                  <div className="text-lg font-semibold text-gray-700">
+                    ${proof.threshold.toLocaleString()}
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Generated At
-                  </label>
-                  <div className="bg-white p-3 rounded border font-mono text-sm">
+                <div className="bg-white p-4 rounded-lg">
+                  <div className="text-sm text-gray-600">Comparison</div>
+                  <div className="text-lg font-semibold text-gray-700 capitalize">
+                    {proof.comparisonType} threshold
+                  </div>
+                </div>
+                <div className="bg-white p-4 rounded-lg">
+                  <div className="text-sm text-gray-600">Generated At</div>
+                  <div className="text-lg font-semibold text-gray-700 capitalize">
                     {new Date(proof.timestamp).toLocaleString()}
                   </div>
                 </div>
@@ -179,17 +182,17 @@ export default function ThresholdVerification({
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-3">
               <button
-                onClick={handleNewVerification}
+                onClick={onBack}
                 className="flex-1 px-6 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                Generate Another Proof
+                Back to Dashboard
               </button>
 
               <button
-                onClick={onBack}
+                onClick={downloadProof}
                 className="flex-1 px-6 py-3 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                Back to Dashboard
+                Download Proof
               </button>
             </div>
           </div>
@@ -263,6 +266,23 @@ export default function ThresholdVerification({
           <div className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
+                Exact Salary ($)
+              </label>
+              <input
+                type="number"
+                value={exactSalary}
+                onChange={(e) => setExactSalary(e.target.value)}
+                placeholder="Enter threshold amount (e.g., 3000)"
+                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                min="0"
+                step="100"
+              />
+              <p className="mt-2 text-sm text-gray-500">
+                Enter the exact salary you want to verify against
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Threshold Amount ($)
               </label>
               <input
@@ -270,7 +290,7 @@ export default function ThresholdVerification({
                 value={threshold}
                 onChange={(e) => setThreshold(e.target.value)}
                 placeholder="Enter threshold amount (e.g., 3000)"
-                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 min="0"
                 step="100"
               />

@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { SalaryData, XMLParseResult } from '../../types';
+import { SalaryData, XMLParseResult } from '@/types';
 
 export class XMLSalaryParser {
   private parser: XMLParser;

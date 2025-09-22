@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import XMLUpload from '../components/XMLUpload';
 import SalaryDisplay from '../components/SalaryDisplay';
 import CommitmentDisplay from '../components/CommitmentDisplay';
-import { XMLSalaryParser } from '../lib/xmlParser';
-import { SalaryCommitment } from '../lib/commitment';
 import { SalarySubmissionService } from '../../services/salarySubmissionService';
 import { SaltStorageService } from '../../lib/saltStorage';
 import { SubmissionRetrievalService } from '../../services/submissionRetrievalService';
 import { AppState, SalaryData, CommitmentData } from '../../types';
+import { commitmentService } from '@/services/commitment';
+import { XMLSalaryParser } from '@/lib/xmlParser';
 
 export default function CreateSubmissionPage() {
   const router = useRouter();
@@ -69,29 +69,19 @@ export default function CreateSubmissionPage() {
     setError(null);
 
     try {
-      const commitmentPackage = await SalaryCommitment.createCommitmentPackage(
-        data.salary,
-        selectedRoleId,
-        selectedExperienceYears,
-        data.company
-      );
 
-      const commitment: CommitmentData = {
-        commitment: commitmentPackage.commitment,
-        salt: commitmentPackage.salt,
-        salaryRange: commitmentPackage.salaryRange,
+      const commitmentData = await commitmentService.generateCommitment({
+        salary: data.salary,
         roleId: selectedRoleId,
-        experienceYears: commitmentPackage.metadata.experienceYears,
-        company: commitmentPackage.metadata.company,
-        createdAt: commitmentPackage.metadata.createdAt,
-      };
+        experienceYears: selectedExperienceYears
+      });
 
       // Save commitment to database
       const submissionResult = await SalarySubmissionService.createSubmission({
-        commitment_hash: commitmentPackage.commitment,
+        commitment_hash: commitmentData.commitment,
         role_id: selectedRoleId,
         experience_years: selectedExperienceYears,
-        salary_range: commitmentPackage.salaryRange
+        salary_range: commitmentData.salaryRange
       });
 
       if (!submissionResult.success) {
@@ -110,11 +100,11 @@ export default function CreateSubmissionPage() {
       // Store salt and submission ID in localStorage
       SaltStorageService.storeSalt(
         submissionId,
-        commitmentPackage.salt,
+        commitmentData.salt,
       );
 
       setSubmissionIdCreated(submissionId);
-      setCommitmentData(commitment);
+      setCommitmentData(commitmentData);
       setState('commitment');
 
       // Update submissions check since we just created a new one

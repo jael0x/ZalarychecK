@@ -1,3 +1,5 @@
+import { InputValue } from "@noir-lang/types";
+
 // Core data interfaces
 export interface SalaryData {
   salary: number;
@@ -60,7 +62,6 @@ export interface CommitmentData {
   salaryRange: SalaryRangeResult;
   roleId: string;
   experienceYears: number;
-  company?: string;
   createdAt: string;
 }
 
@@ -92,8 +93,29 @@ export interface ZKProof {
   threshold: number;
   comparisonType: 'above' | 'below';
   result: boolean;
-  proofData: string;
+  proofData: Uint8Array | null;
   timestamp: string;
+}
+
+export interface ThresholdProofInputs {
+  salary: number;
+  salt: string;
+  commitment: string;
+  threshold: number;
+  aboveThreshold: boolean;
+}
+
+export interface ProofResult {
+  witness: Uint8Array | null;
+  returnValue: InputValue | null;
+  isValid: boolean;
+}
+
+export interface RangeProofInputs {
+  salary: number;
+  salt: string;
+  minSalary: number;
+  maxSalary: number;
 }
 
 export interface ThresholdVerificationProps {
